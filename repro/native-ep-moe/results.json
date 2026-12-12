@@ -1,0 +1,90 @@
+{
+  "num_gpus": 4,
+  "torch": "2.14.0+cu130",
+  "triton": "3.8.0",
+  "baseline": {
+    "strict": {
+      "count": 960,
+      "passed": 840
+    },
+    "fp32_reference": {
+      "count": 256,
+      "passed": 196
+    },
+    "zero_owner": {
+      "count": 48,
+      "passed": 36
+    },
+    "worst_summed_bs1_compiled_eager_max_abs": 3.7421875,
+    "worst_summed_bs1_compiled_eager_relative_l2": 4.865128597598731,
+    "positive_batch_control_failures": 0,
+    "graph_replays_match_same_mode_direct": true,
+    "graph_direct_count": 16,
+    "core_source_sha256": "95d53810462a2c259afe96db10296a8c93491387b4b524d6ac4b1a6eddbe22aa"
+  },
+  "fixed": {
+    "strict": {
+      "count": 960,
+      "passed": 952
+    },
+    "fp32_reference": {
+      "count": 256,
+      "passed": 256
+    },
+    "zero_owner": {
+      "count": 48,
+      "passed": 48
+    },
+    "worst_summed_bs1_compiled_eager_max_abs": 0.005859375,
+    "worst_summed_bs1_compiled_eager_relative_l2": 0.005423499542717913,
+    "positive_batch_control_failures": 0,
+    "graph_replays_match_same_mode_direct": true,
+    "graph_direct_count": 16,
+    "core_source_sha256": "89dad4a9617b2e1b6864377b2cdf194291361e9bcb34cda756a4f830320e8cbc"
+  },
+  "residual": {
+    "actual": 0.0087890625,
+    "actual_partials_by_rank": [
+      0.0498046875,
+      -0.126953125,
+      -0.056396484375,
+      0.142578125
+    ],
+    "actual_reduction_residual": -0.000244140625,
+    "actual_sum_fp64": 0.009033203125,
+    "cancellation_ratio": 31.916666666666668,
+    "eager": 0.01123046875,
+    "eager_partials_by_rank": [
+      0.04931640625,
+      -0.125,
+      -0.05615234375,
+      0.1435546875
+    ],
+    "eager_reduction_residual": -0.00048828125,
+    "eager_sum_abs_partials": 0.3740234375,
+    "eager_sum_fp64": 0.01171875,
+    "eager_sum_is_exact_zero": false,
+    "index": [
+      0,
+      35
+    ],
+    "observed_local_error_plus_reduction_bound": 0.012552495059288536,
+    "partial_deltas_by_rank": [
+      0.00048828125,
+      -0.001953125,
+      -0.000244140625,
+      -0.0009765625
+    ],
+    "propagated_local_tolerance_bound": 0.024370854434288537,
+    "strict_limit": 0.002224609375,
+    "relative_l2": 0.0052258103118497075
+  },
+  "latency_us": {
+    "baseline": 392.192006111145,
+    "fixed": 393.21601390838623
+  },
+  "cpu_tests_passed_fixed": 3,
+  "cuda_probe_passed": 12,
+  "base_commit": "da75d152e4840d049c359ad873efc4c2c413b76b",
+  "fix_commit": "0ab451dd5c0167ee08f71a9574ca6d716c326877"
+}
