@@ -330,6 +330,13 @@ class TestNamespacedBlockHash(CustomTestCase):
                 lora_names=lora_names,
                 dynamo_format=False,
             )
+            state = _kv_event_from_tagged(
+                ("state_stored", 123, None, 2, "GPU", None, bidir_req.extra_key),
+                lora_names,
+            )
+            removed_state = _kv_event_from_tagged(
+                ("state_removed", 123, "GPU", bidir_req.extra_key), lora_names
+            )
         self.assertEqual(stored_c.block_hashes, [123])
         self.assertEqual(removed_c.block_hashes, [123])
         self.assertEqual(
@@ -337,6 +344,8 @@ class TestNamespacedBlockHash(CustomTestCase):
             [namespaced_block_hash(block_hash=123, namespace_seed=bidir_seed)],
         )
         self.assertEqual(removed_b.block_hashes, stored_b.block_hashes)
+        self.assertEqual(state.block_hashes, stored_b.block_hashes)
+        self.assertEqual(removed_state.block_hashes, removed_b.block_hashes)
 
         # LoRA table keeps one normalized entry across distinct bidir states.
         lora_id = "a" * 32

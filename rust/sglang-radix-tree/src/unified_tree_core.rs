@@ -691,10 +691,9 @@ pub struct UnifiedTreeCore<K: ChildKeyType> {
     pub(crate) dynamo_kv_event_format: bool,
     /// Whether cached Mamba states publish StateStored / StateRemoved events.
     pub(crate) publish_recurrent_checkpoints: bool,
-    /// Checkpoint hashes whose host copy has been announced. A host copy is
-    /// announced once it is confirmed resident, so a repeat confirmation
-    /// publishes nothing, and a copy that was never announced is never withdrawn.
-    pub(crate) host_state_published: HashSet<i64>,
+    /// Nodes whose host checkpoint has been announced. In the default format
+    /// separate LoRA namespaces share the same hash until the Python adapter.
+    pub(crate) host_state_published: HashSet<NodeId>,
     /// Queued placement events, drained by take_events.
     pub(crate) kv_event_queue: Vec<KvCacheEvent<K::Atom>>,
     /// Namespaced event hashes, seeded only by cache_salt; events omit extra_key.
@@ -4300,10 +4299,10 @@ impl<K: ChildKeyType> UnifiedTreeCore<K> {
         let Some((block_hash, parent_block_hash)) = self.checkpoint_block_hashes_(node_id) else {
             return;
         };
-        if medium == StorageMedium::Cpu && !self.host_state_published.insert(block_hash) {
+        let node = self.arena.node(node_id);
+        if medium == StorageMedium::Cpu && !self.host_state_published.insert(node.id) {
             return;
         }
-        let node = self.arena.node(node_id);
         let event = KvCacheEvent::StateStored {
             block_hash,
             parent_block_hash,
@@ -4323,10 +4322,11 @@ impl<K: ChildKeyType> UnifiedTreeCore<K> {
         let Some((block_hash, _)) = self.checkpoint_block_hashes_(node_id) else {
             return;
         };
-        if medium == StorageMedium::Cpu && !self.host_state_published.remove(&block_hash) {
+        let node = self.arena.node(node_id);
+        if medium == StorageMedium::Cpu && !self.host_state_published.remove(&node.id) {
             return;
         }
-        let extra_key = self.arena.node(node_id).namespace.extra_key_arc();
+        let extra_key = node.namespace.extra_key_arc();
         self.enqueue_kv_event_(KvCacheEvent::StateRemoved {
             block_hash,
             medium,

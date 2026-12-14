@@ -4040,6 +4040,51 @@ fn stored_block_hashes(events: &[KvCacheEvent<i64>]) -> Vec<Vec<i64>> {
 }
 
 #[test]
+fn host_checkpoints_keep_identical_prefixes_in_separate_namespaces() {
+    let mut tc = events_core(2);
+    tc.publish_recurrent_checkpoints = true;
+    let key = vec![1, 2];
+    let [a, b] = [("a", [10, 11]), ("b", [20, 21])].map(|(adapter, slots)| {
+        let result = tc.insert(&insert_params_in_namespace(
+            &key,
+            &slots,
+            Some(adapter),
+            None,
+        ));
+        tc.arena
+            .resolve(result.last_device_node_id.unwrap())
+            .unwrap()
+    });
+    tc.take_events();
+
+    for node in [a, a, b] {
+        tc.record_state_store_event_(node, StorageMedium::Cpu);
+    }
+    for node in [b, b, a] {
+        tc.record_state_remove_event_(node, StorageMedium::Cpu);
+    }
+
+    let events = tc.take_events();
+    let deltas: Vec<_> = events
+        .iter()
+        .map(|event| match event {
+            KvCacheEvent::StateStored { extra_key, .. } => ("store", extra_key.as_deref()),
+            KvCacheEvent::StateRemoved { extra_key, .. } => ("remove", extra_key.as_deref()),
+            other => panic!("unexpected event {other:?}"),
+        })
+        .collect();
+    assert_eq!(
+        deltas,
+        [
+            ("store", Some("a")),
+            ("store", Some("b")),
+            ("remove", Some("b")),
+            ("remove", Some("a")),
+        ]
+    );
+}
+
+#[test]
 fn dynamo_format_separates_namespaces_that_share_block_hashes() {
     // A router that keys blocks by hash uses these hashes to keep adapter
     // blocks and base blocks apart. This is also necessary for removals.
